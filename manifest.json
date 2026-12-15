@@ -1,0 +1,1 @@
+{"name": "Super Gas Race Command", "short_name": "Super Gas", "start_url": "./", "display": "standalone", "background_color": "#101318", "theme_color": "#101318", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
