@@ -1,1 +1,41 @@
-const C='sg-v9';self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon.png'])))});self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.mode==='navigate')e.respondWith(fetch(e.request).catch(()=>caches.match('./index.html')))});
+const CACHE = 'race-command-v43';
+
+self.addEventListener('install', () => {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter(k => k !== CACHE &&
+        (k.startsWith('sg-') ||
+         k.startsWith('race-command-')))
+      .map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET' ||
+      event.request.mode !== 'navigate' ||
+      new URL(event.request.url).origin !== self.location.origin) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      const response = await fetch(event.request, {
+        cache: 'no-store'
+      });
+      if (response.ok) {
+        await cache.put(event.request, response.clone());
+      }
+      return response;
+    } catch {
+      return await cache.match(event.request) ||
+        new Response('Race Command is offline.', {
+          status: 503
+        });
+    }
+  })());
+});
